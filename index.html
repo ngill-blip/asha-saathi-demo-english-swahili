@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Afya Rafiki — WhatsApp Refresher Demo (English / Kiswahili)</title>
+<style>
+  :root{
+    --wa-green:#075E54; --wa-teal:#128C7E; --bubble-in:#ffffff; --bubble-out:#DCF8C6; --chat-bg:#E5DDD5;
+    --ink:#26241f; --muted:#7a756b; --link:#027eb5;
+    --page:#faf8f2; --card:#ffffff; --line:#e7e2d8; --teal:#2f6b4a; --terra:#c8552f; --amber:#c8552f;
+    --serif:Georgia,"Times New Roman",serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --c-sys:#a8a296; --c-content:#2f6b4a; --c-q:#b07d2b; --c-msg:#3f6f8f; --c-reward:#2f6b4a; --c-rem:#c8552f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--page);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  .wrap{flex:1;display:flex;gap:16px;padding:14px 14px 8px;min-height:0}
+
+  /* ---------- LEFT: journey (light) ---------- */
+  .journey{flex:1 1 auto;min-width:380px;background:var(--card);border:1px solid var(--line);
+           border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;min-height:0;box-shadow:0 2px 10px rgba(20,40,50,.05)}
+  .jhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .journey h1{font-family:var(--serif);font-size:21px;margin:0;color:#23302a;font-weight:600;letter-spacing:.2px}
+  .jhead .sub{font-size:12px;color:var(--muted);margin-top:4px;max-width:none;white-space:nowrap}
+  @media(max-width:1180px){.jhead .sub{white-space:normal}}
+  .htools{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+  .langtog{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-family:var(--mono);font-size:11px}
+  .langtog button{background:#f3f6f6;color:#5d6b62;border:none;padding:8px 11px;cursor:pointer;letter-spacing:.04em}
+  .langtog button.on{background:var(--teal);color:#fff;font-weight:700}
+  .zoombtn{background:#1a1a1a;color:#fff;border:none;border-radius:7px;padding:8px 13px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+  .zoombtn:hover{background:#000}
+  .themestrip{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:#867f73;background:transparent;border:1px solid var(--line);border-radius:4px;padding:5px 11px}
+  .chip.on{color:#2f6b4a;background:#eaf2ec;border-color:#bcdcc8;font-weight:700}
+  .legend2{display:flex;gap:15px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:#867f73;margin:8px 0 8px}
+  .legend2 i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+  /* flow */
+  .jflow{flex:1;min-height:0;overflow-x:auto;overflow-y:auto;padding:8px 4px 14px}
+  .tracklabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:#5d6b62;text-transform:uppercase;margin:2px 0 4px}
+  .tracklabel.l2{border-top:1px dashed var(--line);margin-top:18px;padding-top:12px}
+  .branchnote{font-family:var(--mono);font-size:10px;color:#3aa088;margin:8px 0 2px;letter-spacing:.02em}
+  .lessonblock{transition:opacity .25s}
+  .lessonblock.dim{opacity:.4}
+  .lessonblock.dim.peek,.lessonblock.peek{opacity:1}
+  .track{display:flex;align-items:flex-start;gap:0;min-width:max-content;position:relative}
+  .track::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:1px;background:#ddd6c8}
+  .col{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:26px;width:198px;flex:0 0 auto;cursor:pointer}
+  .col .dot{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#faf8f2;border:2px solid var(--teal);z-index:2;transition:.18s}
+  .col.active .dot{background:var(--terra);border-color:var(--terra);box-shadow:0 0 0 4px rgba(200,85,47,.18)}
+
+  .stage{background:#fff;border:1px solid var(--line);border-top:3px solid var(--ac,#cbd5d8);border-radius:8px;
+         padding:9px 11px;width:100%;box-shadow:0 1px 2px rgba(40,36,31,.05);transition:opacity .18s,box-shadow .18s,transform .18s}
+  .stage .stype{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ac);margin-bottom:3px;font-weight:700}
+  .stage .stitle{font-size:12.5px;font-weight:700;color:#2a2722;line-height:1.25}
+  .stage .ssyn{font-size:11px;color:#736e64;line-height:1.42;margin-top:4px}
+  .type-sys{--ac:var(--c-sys)} .type-content{--ac:var(--c-content)} .type-q{--ac:var(--c-q)}
+  .type-msg{--ac:var(--c-msg)} .type-reward{--ac:var(--c-reward)}
+  .col.active .stage{box-shadow:0 0 0 2px var(--terra);background:#fffaf6}
+
+  .branchlbl{font-family:var(--mono);font-size:9px;font-weight:700;color:#c8552f;margin:8px 0 4px;letter-spacing:.05em}
+  .rem{background:#fdf3ee;border:1px dashed #e6b39f;border-top:3px solid var(--c-rem);border-radius:8px;padding:9px 11px;width:100%;transition:opacity .18s,box-shadow .18s}
+  .rem .stype{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--c-rem);font-weight:700;margin-bottom:3px}
+  .rem .stitle{font-size:12px;font-weight:700;color:#a8492f}
+  .rem .ssyn{font-size:10.5px;color:#8a6a61;line-height:1.45;margin-top:4px}
+  .rem .retry{font-family:var(--mono);font-size:9px;font-weight:700;color:#c8552f;margin-top:6px;letter-spacing:.03em}
+  .col.rem-on .rem{box-shadow:0 0 0 2px var(--terra);background:#fdeee7}
+  .stnote{font-family:var(--mono);font-size:9px;line-height:1.45;color:#8a6d1f;background:#fbf3df;border:1px dashed #e6cf95;border-radius:6px;padding:6px 8px;margin-top:8px;width:100%}
+
+  /* connector between columns */
+  .conn{flex:0 0 auto;width:40px;align-self:flex-start;margin-top:26px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;height:46px}
+  .conn .arw{color:#c2bbac;font-size:18px;line-height:46px}
+  .conn .clbl{position:absolute;top:-12px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.04em;color:#2f6b4a;white-space:nowrap}
+  .conn.hl .arw{color:var(--teal)}
+
+  /* hover / pin highlight */
+  .jflow.focus .stage:not(.hl), .jflow.focus .rem:not(.hl){opacity:.34}
+  .jflow.focus .col.active .stage{opacity:1}
+  .stage.hl{opacity:1;box-shadow:0 0 0 2px var(--teal);transform:translateY(-2px)}
+  .rem.hl{opacity:1;box-shadow:0 0 0 2px var(--c-rem)}
+
+  /* ---------- RIGHT: phone ---------- */
+  .right{flex:0 0 auto;height:100%;display:flex;align-items:center}
+  .phone{width:366px;max-width:42vw;height:100%;max-height:716px;background:#0b0f12;border-radius:38px;padding:9px;box-shadow:0 18px 44px rgba(20,40,50,.32);position:relative}
+  .screen{position:relative;height:100%;border-radius:29px;overflow:hidden;display:flex;flex-direction:column;background:var(--chat-bg)}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:120px;height:21px;background:#0b0f12;border-radius:0 0 14px 14px;z-index:30}
+  header.bar{background:var(--wa-green);color:#fff;display:flex;align-items:center;gap:8px;padding:27px 11px 7px;z-index:20}
+  header.bar .back{font-size:18px;opacity:.95}
+  header.bar .av{width:33px;height:33px;border-radius:50%;background:#ccd0d2;display:flex;align-items:center;justify-content:center;font-size:15px}
+  header.bar .who{flex:1;min-width:0}
+  header.bar .who b{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1.15}
+  header.bar .who .vf{font-size:10px;color:#a6e3c6}
+  header.bar .who span{font-size:10px;opacity:.85}
+  header.bar .ic{font-size:13px;opacity:.92;margin-left:3px}
+  .chat{flex:1;min-height:0;overflow-y:auto;padding:9px 11px 12px;
+        background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><circle cx='4' cy='4' r='1' fill='%23000' opacity='0.03'/></svg>");background-color:var(--chat-bg)}
+  .sys{align-self:center;background:#fff4c8;color:#54616b;font-size:10px;padding:5px 11px;border-radius:8px;margin:7px auto;width:max-content;max-width:88%;text-align:center}
+  .day{align-self:center;background:#d6e7ce;color:#3b4a54;font-size:10.5px;padding:4px 9px;border-radius:8px;margin:5px auto 9px;width:max-content}
+  .row{display:flex;margin:4px 0}.row.out{justify-content:flex-end}
+  .bubble{max-width:82%;padding:6px 9px 5px;border-radius:9px;font-size:13px;line-height:1.4;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.13);word-wrap:break-word;animation:pop .18s ease-out}
+  .row.in .bubble{background:var(--bubble-in);border-top-left-radius:2px}
+  .row.out .bubble{background:var(--bubble-out);border-top-right-radius:2px}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .bubble .en{display:block;color:var(--muted);font-size:10px;font-style:italic;margin-top:4px;line-height:1.35;border-top:1px dotted #e3ded3;padding-top:3px}
+  .bubble .t{font-size:9px;color:var(--muted);float:right;margin:4px 0 -2px 8px}
+  .bubble .check{color:#53bdeb}
+  .bubble.reward{background:#eaf7e2;border:1px solid #cfe9bd}
+  .bubble.wrong{background:#fdecea;border:1px solid #f2c2ba}
+  .bubble.summary{background:#fffdf4;border:1px solid #ece2bd}
+  .bubble.summary b.h{display:block;color:#8a6d1f;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+  .bubble.summary ol{margin:0;padding-left:17px}.bubble.summary li{margin:2px 0}
+  .vn{display:flex;align-items:center;gap:8px;min-width:200px}
+  .vn .av{width:30px;height:30px;border-radius:50%;background:#dfe5e7;flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .vn .av .mic{position:absolute;bottom:-2px;right:-3px;font-size:10px}
+  .vn .play{width:27px;height:27px;border-radius:50%;background:var(--wa-teal);color:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;border:none}
+  .vn .mid{flex:1}.vn .track2{position:relative;height:17px}.vn .bars{position:absolute;inset:0}.vn .bars svg{width:100%;height:17px}
+  .vn .knob{position:absolute;top:50%;left:0;width:8px;height:8px;border-radius:50%;background:var(--wa-teal);transform:translateX(-50%);margin-top:-4px}
+  .vn .meta{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:2px}
+  .vn .tag{font-size:9px;color:var(--wa-teal);font-weight:700}
+  .imgcard{padding:3px}.imgcard svg,.imgcard img{width:212px;border-radius:6px;display:block}.imgcard .cap{padding:4px 5px 2px;font-size:12px}
+  .videocard{width:222px}
+  .videocard .poster{position:relative;border-radius:6px;overflow:hidden;cursor:pointer;background:#0c1418}
+  .videocard .poster svg{width:100%;display:block}
+  .videocard .pbtn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .videocard .pbtn span{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .videocard .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:9px;padding:1px 5px;border-radius:4px}
+  .videocard .meta{font-size:10px;color:var(--muted);margin-top:3px}
+  .typing{display:flex;gap:4px;align-items:center;background:var(--bubble-in);border-radius:9px;border-top-left-radius:2px;padding:9px 11px;width:max-content;box-shadow:0 1px 1px rgba(0,0,0,.13)}
+  .typing span{width:6px;height:6px;border-radius:50%;background:#9aa6ac;animation:blink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+
+  .tray{flex:0 0 auto;max-height:0;overflow:hidden;background:#16242e;border-top:2px dashed #4a6b78;transition:max-height .34s cubic-bezier(.2,.8,.2,1)}
+  .tray.show{max-height:58%}
+  .tray .inner{transform:translateY(16px);opacity:0;transition:transform .3s ease,opacity .28s;padding:8px 11px 11px}
+  .tray.show .inner{transform:none;opacity:1}
+  .tray .traylabel{font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:#7fd3be;margin-bottom:4px}
+  .tray .traylabel b{color:#9fb4bc;font-weight:600;text-transform:none;letter-spacing:0}
+  .tray .qhint{font-size:11px;color:#a9bcc4;margin:0 0 4px;font-style:italic}
+  .tray .choice{display:flex;align-items:flex-start;gap:8px;width:100%;background:transparent;border:none;border-top:1px solid #2a3b45;padding:9px 2px;font-size:12.5px;text-align:left;color:#e3edf1;font-weight:600;cursor:pointer}
+  .tray .choice:hover{background:#1d2f3a}
+  .tray .choice .num{color:var(--amber);font-weight:700;min-width:15px}
+  .tray .choice .ic{min-width:15px}
+  .tray .choice small{display:block;color:#8aa0aa;font-weight:400;font-size:10.5px;font-style:italic;margin-top:1px}
+
+  footer.banner{flex:0 0 auto;background:#fff;border-top:1px solid var(--line);color:#6f8088;font-size:10.8px;line-height:1.5;padding:8px 16px}
+  footer.banner b{color:#4a5b62}
+
+  .zoom{position:fixed;inset:0;background:rgba(238,242,243,.97);z-index:100;display:none;flex-direction:column;padding:18px}
+  .zoom.show{display:flex}
+  .zoom .zbar{display:flex;justify-content:space-between;align-items:center;color:#27424b;margin-bottom:10px}
+  .zoom .zbar b{font-size:16px;color:var(--teal)}
+  .zoom .zclose{background:#eef3f3;color:#3c545b;border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;font-size:13px}
+  .zoom .zbody{flex:1;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+
+  /* ============ MOBILE (≤640px) ============ */
+  .mtabs{display:none}
+  @media(max-width:640px){
+    body{height:100dvh}
+    .mtabs{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);z-index:50;flex:0 0 auto}
+    .mtitle{font-family:var(--serif);font-weight:600;font-size:15px;color:#23302a}
+    .mtabbtns{display:flex;gap:6px;align-items:center}
+    .mtab{font-family:var(--mono);font-size:11.5px;padding:7px 11px;border:1px solid var(--line);background:#f3f6f6;color:#5d6b62;border-radius:8px}
+    .mtab.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+    .mlang button{padding:7px 9px;font-size:11px}
+    .wrap{flex-direction:column;padding:0;gap:0;min-height:0}
+    body.tab-demo .journey{display:none}
+    body.tab-journey .right{display:none}
+    .right{flex:1;width:100%;max-width:none;height:auto;flex-direction:column;align-items:stretch}
+    .phone{flex:1;width:100%;max-width:none;height:auto;background:none;padding:0;border-radius:0;box-shadow:none}
+    .screen{border-radius:0;height:100%}
+    .notch{display:none}
+    header.bar{padding-top:12px}
+    .journey{flex:1;min-width:0;border:none;border-radius:0;box-shadow:none;padding:12px 13px 0}
+    .journey h1{font-size:19px}
+    .jhead .sub{white-space:normal}
+    .jflow{overflow-x:hidden}
+    .track{flex-direction:column;align-items:stretch;min-width:0}
+    .track::before{display:none}
+    .col{width:100%;padding-top:4px}
+    .col .dot{display:none}
+    .conn{width:100%;height:20px;margin:1px 0;align-self:stretch;justify-content:center}
+    .conn .arw{transform:rotate(90deg);line-height:20px}
+    .conn .clbl{position:static;text-align:center;display:block}
+    body.tab-demo footer.banner{display:none}
+    footer.banner{font-size:10px;padding:8px 12px}
+  }
+</style>
+</head>
+<body class="tab-demo">
+  <div class="mtabs" id="mtabs">
+    <span class="mtitle">Afya Rafiki</span>
+    <div class="mtabbtns">
+      <div class="langtog mlang"><button id="mlangEn" class="on" onclick="setLang('en')">EN</button><button id="mlangSw" onclick="setLang('sw')">SW</button></div>
+      <button class="mtab active" data-tab="demo" id="mtabDemo" onclick="setMobileTab('demo')">▶ Demo</button>
+      <button class="mtab" data-tab="journey" id="mtabJourney" onclick="setMobileTab('journey')">🗺 Map</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <!-- LEFT: adaptive conversation journey -->
+    <section class="journey">
+      <div class="jhead">
+        <div>
+          <h1 id="jTitle"></h1>
+          <div class="sub" id="jSub"></div>
+        </div>
+        <div class="htools">
+          <div class="langtog"><button id="langEn" class="on" onclick="setLang('en')">English</button><button id="langSw" onclick="setLang('sw')">Kiswahili</button></div>
+          <button class="zoombtn" id="zoomBtn" onclick="openZoom()">⤢</button>
+        </div>
+      </div>
+      <div class="legend2" id="legend"></div>
+      <div class="themestrip" id="themestrip"></div>
+      <div class="jflow" id="journeyHost"></div>
+    </section>
+
+    <!-- RIGHT: phone -->
+    <div class="right">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <header class="bar">
+            <div class="back">‹</div><div class="av">🩺</div>
+            <div class="who"><b>Afya Rafiki <span class="vf" id="vf">✔ business</span></b><span id="onl">online</span></div>
+            <div class="ic">📹</div><div class="ic">📞</div><div class="ic">⋮</div>
+          </header>
+          <div class="chat" id="chat"></div>
+          <div class="tray" id="tray"><div class="inner">
+            <div class="traylabel" id="trayLbl"></div>
+            <div class="qhint" id="qhint"></div><div id="trayBody"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="banner" id="footer"></footer>
+
+  <div class="zoom" id="zoom">
+    <div class="zbar"><b id="zoomTitle"></b><button class="zclose" id="zoomClose" onclick="closeZoom()"></button></div>
+    <div class="zbody" id="zoomBody"></div>
+  </div>
+
+<script>
+/* ============ LANGUAGE ============ */
+let L='en';
+function rl(x){ return (x==null)?x:(typeof x==='string'?x:(x[L]!=null?x[L]:x.en)); }
+
+/* short placeholder voice-note sound (a soft chime; stands in for a recorded Swahili/English voice note) */
+const CHIME="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAEAAABz4AJycnJycnNTU1NTU1REREREREUlJSUlJSYWFhYWFhYW9vb29vb35+fn5+foyMjIyMjJqampqampqpqampqam3t7e3t7fGxsbGxsbU1NTU1NTU4+Pj4+Pj8fHx8fHx////////AAAAAExhdmM1OC4xMwAAAAAAAAAAAAAAACQCvgAAAAAAAAc+b4Q8HAAAAAAAAAAAAAAAAAD/80DEABIYrkAJWTAACWnLTlpyyZZstumGoGXfMQJCgZBNF06cT35PnM63wFGtyYXIqRUi7GuO5GAsHAYDAYDCydxBhAghByD4Pv/6fd0+ANQJn8mCCgEIMIECBAMAjcBQB/P8wWGC/v/zQsQSFjEaXFecaADqQfD5vofGORMcHECoDfxfVGBBQDSBMfwtwLcE+/ElC8haR3f4jQXYdowolv/mReJIxLpdS/g0JQkDTf8qdBr//7j3///2LsAAG5Y5G4x/7/15GAWA4YC4BxgPgP/zQMQVFiBaDb/eAABBgOghGCOEwYnI0RjIj8HX/VwaCQP5hmhBGBqCQYIIBgAAdBwDpa1mR6tFPOekolPpF9NX891dR/3f9lf/8TcXRXs+uu//8ToBwPDBYBh8YLIBglPmXrQYJmKf//NCxBcWEF3sAOf4YJpqF5eYgaGCm4IwZvSJk4rGMhMYvBYOFgcC51sbVyzZlnu20czdHerc4o/3Y1zEEkWp3zNzETjakI3604QLEOxb6oAKhlpP/v9eZSIQHGIApihWYiwGKbZgHoaI//NAxBoTAGH89N/2YGJSO1hgcoOwYlQkCIYGNhAmUDhMDLdv/9GLyPTT6+6n7afX3eP7vne1L9P4m9G1L9OVwAAB2vulsuD+Aw0zlUxcIAFmfcYIwc5rAxqmIsDyYE4DBZlyoy4z8y7/80LEKRCYWh5eFnwkdSxJDtq0fV6q0OT9P+/p9VH1f+/T+uv3sTWASv3r+rBCAHAIwYkOmbGJr6IdtFmDshBxuHiX0YviCPHQCaaDARjACAwKCIIhcBJo19PcpXq/2//397dXo/68hv3/80DEQhKYXfTC3/hgD//ZinLWbn2KIJqqpQVOsdx5pciQiAB7Fby2AAAEKIydKbGXAQqCmOm5oJSejGgySE6gnLToPtvEAJgTEd4kA0A4WGxABoTHTsSxLV4Zk8/9YYGDmrDA85s7P//zQsRSJWmaZPTeGKV+W16/6LFjnMLFlNXr3/uvX3xhY52MLKTde/fbvngABgAMh54ePgACQAcHjo4fgAPAHRx3Q/wB8AzMd4f8B/BHjvjv1X///wKnJJEkm0JQJAenYkj0n0lSvWGhFv/zQMQYGjkCdFRmUlGmXsUEqEtaZ0ptIoBZyzkNJhUEQy5YLBpDREKibVUIpatVChykSKPkia21UMsQVgKNhBWIN0FNChWQV0GeCm5CuBXgz8TeCvhfx/RX6/J//8waP///cceuAmbI//NCxAoSOHoAKNf6glgYbATw3Yk+RImB+jDaA1s2/IIGO50yNhltMeySMNBHMFwgMBgNLPKYxKdi1l8WX6fu1+j7vs/9n//2f//v2+AAAB/tr9dRpyCxpl0FpoCASWYkxg6PJjd5B31y//NAxB0QiG4mXhZ6ROZJiuPNUPCaRAUs1voTR2AjqQzx9n939yP/9nb77P+n/9e31faqgAAKgKf+v/VC+DosFTZGiAc3CNA3TMDuARTDSxOo21cOtOulVN2VuMjiTMQRGMHAjMCwMLL/80LENROQegGS1/qAqgUMy6Kzzv0Jdtu6en/7f/b//9v/9vq3+qoG5tftaKaa7YvzUFtwT3EAgLkwOFoxbws890AxEAgoSgeCZOFtorPWezMyYo+1da/Qn9P/+yr/R/0f//TrjAAAG13/80DEQg9AbiheDjooJrKwvqgMNLoFc5cJEAEEASmCCBwYhCXZ0NDmnBQicUOJi8RGCgOXKVK5UZyBZ1aPcPs0e3u/9Sf7Oz6Uf6v//bRqAFFPlKLE3L45STsUVICQ4iAGHDm8sGCSGP/zQsRgEcBuEl4XuEjmEgMmaDSOp1taGrw6ZGBBfpClA+KSR+IYnLtPlScr5icQAMccOB8h////////////ooy1BKUv7RQ1FoBa62Jdz2FnnLFAJmhpo8hkErmwjOargQo0DWYZM/DUwv/zQMR1EyiR/AbXuIBhR/kgi2sYaUOiIDS4pcRNKtJocWAoSOh0FREWWMPHaUKe9zEI/1pMQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//NCxIMTqKXcENcSiKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq";
+
+/* ============ STATIC UI STRINGS ============ */
+const UI={
+ title:{en:'Afya Rafiki — conversation journey',sw:'Afya Rafiki — safari ya mazungumzo'},
+ sub:{en:'Hover to trace a path · <b>click any step to play the demo from there</b> · <b style="color:#c8552f;font-weight:600">amber</b> = live position.',
+      sw:'Elea juu kufuatilia njia · <b>bofya hatua yoyote kucheza demo kuanzia hapo</b> · <b style="color:#c8552f;font-weight:600">rangi ya amber</b> = nafasi ya sasa.'},
+ vf:{en:'✔ business',sw:'✔ biashara'}, onl:{en:'online',sw:'mtandaoni'},
+ mapTab:{en:'🗺 Map',sw:'🗺 Ramani'}, demoTab:{en:'▶ Demo',sw:'▶ Demo'},
+ trayLbl:{en:'Demo input · <b>placeholder — becomes WhatsApp menu navigation</b>',sw:'Kiingilio cha demo · <b>nafasi ya majaribio — huwa urambazaji wa menyu ya WhatsApp</b>'},
+ zoomTitle:{en:'Conversation journey — full view',sw:'Safari ya mazungumzo — mwonekano kamili'},
+ zoomClose:{en:'✕ Close',sw:'✕ Funga'},
+ legend:{en:['LESSON CONTENT','QUESTION','REMEDIATION LOOP','REWARD','SYSTEM'],
+         sw:['MAUDHUI YA SOMO','SWALI','MZUNGUKO WA MAREKEBISHO','TUZO','MFUMO']},
+ footer:{en:'<b>Afya Rafiki</b> — a clickable mock-up of a WhatsApp refresher tool for Community Health Promoters (CHPs), right. The left panel is the adaptive conversation journey for the TPT (TB Preventive Therapy) theme, showing each step and its branches. Clinical content is adapted from the Kenya Ministry of Health LTBI / TPT flip-chart and TB IEC materials. <b>Real vs simulated:</b> the voice notes and the video are clearly-labelled placeholders (a soft tone and a poster stand in for a recorded Swahili / English voice and a produced video); the chat engine is a front-end mock, not a live WhatsApp connection.',
+         sw:'<b>Afya Rafiki</b> — mfano unaobofyeka wa zana ya marudio ya WhatsApp kwa Wahamasishaji wa Afya ya Jamii (CHPs), kulia. Paneli ya kushoto ni safari ya mazungumzo inayobadilika kwa mada ya TPT (Tiba ya Kuzuia TB), ikionyesha kila hatua na matawi yake. Maudhui ya kitabibu yameandaliwa kutoka chati ya LTBI / TPT ya Wizara ya Afya ya Kenya na vifaa vya elimu ya TB. <b>Halisi dhidi ya majaribio:</b> ujumbe wa sauti na video ni nafasi za majaribio zilizoelezwa wazi (mlio mwepesi na bango vinasimama badala ya sauti halisi ya Kiswahili / Kiingereza na video iliyotengenezwa); injini ya gumzo ni mfano wa mbele, si muunganisho hai wa WhatsApp.'}
+};
+
+/* ============ JOURNEY DATA ============ */
+const THEMES=[
+ ['t1',{en:'1 · TB basics',sw:'1 · Misingi ya TB'},false],
+ ['t2',{en:'2 · TPT & prevention',sw:'2 · TPT na kinga'},true],
+ ['t3',{en:'3 · Documentation',sw:'3 · Nyaraka'},false],
+ ['t4',{en:'4 · Household alignment',sw:'4 · Maelewano ya familia'},false],
+ ['t5',{en:'5 · Digital tools',sw:'5 · Zana za kidijitali'},false],
+];
+const ENTRYSTEPS=[
+ {id:'trigger',type:'sys',title:{en:'Reminder / trigger',sw:'Kikumbusho / kianzio'},syn:{en:'A weekly nudge — or a newly registered TB case in the area — sends a push message with an image.',sw:'Kikumbusho cha kila wiki — au mgonjwa mpya wa TB aliyeandikishwa katika eneo — hutuma ujumbe na picha.'}},
+ {id:'menu',type:'sys',title:{en:'Choose a lesson',sw:'Chagua somo'},syn:{en:'The CHP picks which lesson to do; the flow then splits per lesson.',sw:'CHP huchagua somo la kufanya; kisha mtiririko hugawanyika kwa kila somo.'}},
+];
+const L1STEPS=[
+ {id:'anchor',type:'content',title:{en:'Lesson intro',sw:'Utangulizi wa somo'},syn:{en:'Sets up the lesson — the key points the CHP will share about TPT. No media here yet.',sw:'Huandaa somo — mambo muhimu ambayo CHP atashiriki kuhusu TPT. Hakuna media bado.'}},
+ {id:'q1',type:'q',title:{en:'Scenario question',sw:'Swali la hali'},syn:{en:'Who should be offered TPT? Correct: all eligible household contacts — especially under-5s and people living with HIV.',sw:'Nani anastahili kupewa TPT? Sahihi: watu wote wa nyumbani wanaostahili — hasa watoto chini ya 5 na watu wanaoishi na VVU.'},
+   rem:{id:'r1',title:{en:'Remediation loop',sw:'Mzunguko wa marekebisho'},syn:{en:'Each wrong answer is named clearly first. Tier 1 — a short explanation, then retry. Wrong again → Tier 2 adds an illustration + a short voice note. Wrong 3× → Tier 3 bundles the key points into a refresher video, flags the CHA / community-unit meeting, then reveals the answer.',sw:'Kila jibu lisilo sahihi hutajwa wazi kwanza. Hatua 1 — maelezo mafupi, kisha jaribu tena. Kosa tena → Hatua 2 huongeza mchoro + ujumbe mfupi wa sauti. Kosa mara 3 → Hatua 3 huweka mambo muhimu kwenye video ya marudio, humjulisha CHA / mkutano wa kitengo, kisha hufichua jibu.'}},corr:true},
+ {id:'core',type:'content',title:{en:'Core lesson',sw:'Somo kuu'},syn:{en:'The key points as short text + emoji messages, paced one at a time.',sw:'Mambo muhimu kama ujumbe mfupi + emoji, moja baada ya jingine.'}},
+ {id:'summary',type:'content',title:{en:'Summary',sw:'Muhtasari'},syn:{en:'The key points recapped — plus a prevention card image, a voice note and a short video.',sw:'Mambo muhimu kwa muhtasari — pamoja na picha ya kadi ya kinga, ujumbe wa sauti na video fupi.'}},
+ {id:'q2',type:'q',title:{en:'Recap quiz',sw:'Jaribio la marudio'},syn:{en:'What to do about side-effects? Correct: contact the CHA / health facility, keep taking the medicine.',sw:'Nini cha kufanya kuhusu madhara? Sahihi: wasiliana na CHA / kituo cha afya, endelea na dawa.'},
+   rem:{id:'r2',title:{en:'Remediation loop',sw:'Mzunguko wa marekebisho'},syn:{en:'Same pattern — names the wrong answer first, then: explanation → re-sent voice note → a refresher video, with the CHA flagged when a gap persists, then the answer is revealed.',sw:'Mtindo huo huo — hutaja jibu lisilo sahihi kwanza, kisha: maelezo → ujumbe wa sauti tena → video ya marudio, na CHA hujulishwa pengo likiendelea, kisha jibu hufichuliwa.'}},corr:true},
+ {id:'key',type:'msg',title:{en:'Key message · voice note',sw:'Ujumbe muhimu · sauti'},syn:{en:'Preventive therapy, taken fully, keeps the whole household safe.',sw:'Tiba ya kuzuia, ikitumiwa kikamilifu, hulinda familia nzima.'}},
+ {id:'ask',type:'sys',title:{en:'Ask a question',sw:'Uliza swali'},syn:{en:'A voice note or text — routed to the CHA; common questions answered automatically.',sw:'Ujumbe wa sauti au maandishi — hupelekwa kwa CHA; maswali ya kawaida hujibiwa moja kwa moja.'},note:{en:'⚑ Not in Phase 1. Strong candidate for an AI-assisted Q&A journey — flag for consideration.',sw:'⚑ Si katika Awamu ya 1. Inafaa kwa safari ya maswali kwa msaada wa AI — kwa kuzingatiwa.'}},
+ {id:'done',type:'reward',title:{en:'Completion',sw:'Kukamilika'},syn:{en:'Score and a badge; completion is shared with the CHA.',sw:'Alama na beji; kukamilika hushirikiwa na CHA.'}},
+ {id:'schedule',type:'sys',title:{en:'Schedule next',sw:'Panga lijalo'},syn:{en:'The next lesson is scheduled, with a short revision question a few days later.',sw:'Somo lijalo hupangwa, na swali fupi la marudio siku chache baadaye.'}},
+];
+const L2STEPS=[
+ {id:'l2_anchor',type:'content',title:{en:'Lesson intro',sw:'Utangulizi wa somo'},syn:{en:'Sets up the lesson — how to bring the family for screening, calmly and without conflict.',sw:'Huandaa somo — jinsi ya kuhamasisha familia kupima, kwa utulivu na bila ugomvi.'}},
+ {id:'l2_q1',type:'q',title:{en:'Scenario question',sw:'Swali la hali'},syn:{en:'Family says "we’re fine, no test needed." What first? Correct: calmly explain infection can be symptomless; screening is the first step.',sw:'Familia inasema "tuko sawa, hatuhitaji kupima." Kwanza nini? Sahihi: eleza kwa utulivu maambukizi yanaweza kuwa bila dalili; kupima ni hatua ya kwanza.'},
+   rem:{id:'l2_r1',title:{en:'Remediation loop',sw:'Mzunguko wa marekebisho'},syn:{en:'Names the wrong approach first, then: explanation → illustration + voice note → refresher video + CHA flag, then reveals the answer.',sw:'Hutaja mtindo usio sahihi kwanza, kisha: maelezo → mchoro + sauti → video ya marudio + kumjulisha CHA, kisha hufichua jibu.'}},corr:true},
+ {id:'l2_core',type:'content',title:{en:'Core lesson',sw:'Somo kuu'},syn:{en:'Sit together · why screen (symptomless infection) · confidentiality · free & supported · revisit if refused.',sw:'Keti pamoja · kwa nini kupima (maambukizi bila dalili) · usiri · bure na msaada · rudia wakikataa.'}},
+ {id:'l2_summary',type:'content',title:{en:'Summary',sw:'Muhtasari'},syn:{en:'The key counselling points recapped — plus an image, voice note and a short video.',sw:'Mambo muhimu ya ushauri kwa muhtasari — pamoja na picha, sauti na video fupi.'}},
+ {id:'l2_q2',type:'q',title:{en:'Recap quiz',sw:'Jaribio la marudio'},syn:{en:'Goal of the first visit? Correct: give information and make screening the first step.',sw:'Lengo la ziara ya kwanza? Sahihi: toa taarifa na ufanye kupima kuwa hatua ya kwanza.'},
+   rem:{id:'l2_r2',title:{en:'Remediation loop',sw:'Mzunguko wa marekebisho'},syn:{en:'Same pattern — names the wrong answer first, then explanation → refresher video + CHA flag, then reveals the answer.',sw:'Mtindo huo huo — hutaja jibu lisilo sahihi kwanza, kisha maelezo → video ya marudio + kumjulisha CHA, kisha hufichua jibu.'}},corr:true},
+ {id:'l2_key',type:'msg',title:{en:'Key message',sw:'Ujumbe muhimu'},syn:{en:'TB in a home doesn’t mean everyone is ill — but there is risk. Screening, without fear, is the first step.',sw:'TB nyumbani haimaanishi kila mtu ni mgonjwa — lakini hatari ipo. Kupima, bila hofu, ni hatua ya kwanza.'}},
+ {id:'l2_ask',type:'sys',title:{en:'Ask a question',sw:'Uliza swali'},syn:{en:'A voice note or text — routed to the CHA; common questions answered automatically.',sw:'Ujumbe wa sauti au maandishi — hupelekwa kwa CHA; maswali ya kawaida hujibiwa moja kwa moja.'},note:{en:'⚑ Not in Phase 1. Strong candidate for an AI-assisted Q&A journey.',sw:'⚑ Si katika Awamu ya 1. Inafaa kwa safari ya maswali kwa msaada wa AI.'}},
+ {id:'l2_done',type:'reward',title:{en:'Completion',sw:'Kukamilika'},syn:{en:'Stars + badge; completion shared with the CHA.',sw:'Nyota + beji; kukamilika hushirikiwa na CHA.'}},
+ {id:'l2_schedule',type:'sys',title:{en:'Schedule next',sw:'Panga lijalo'},syn:{en:'The next lesson is scheduled, with a short revision question after a few days.',sw:'Somo lijalo hupangwa, na swali fupi la marudio baada ya siku chache.'}},
+];
+const TYPELBL={
+ sys:{en:'System',sw:'Mfumo'},content:{en:'Lesson',sw:'Somo'},q:{en:'Question',sw:'Swali'},
+ msg:{en:'Key message',sw:'Ujumbe muhimu'},reward:{en:'Reward',sw:'Tuzo'}
+};
+const TLAB={
+ entry:{en:'Shared entry — every session starts here',sw:'Mwanzo wa pamoja — kila kipindi huanza hapa'},
+ split:{en:'↓ Once the CHP chooses a lesson, the flow splits into the lessons below',sw:'↓ CHP akichagua somo, mtiririko hugawanyika katika masomo yaliyo chini'},
+ l1:{en:'Lesson 1 · TPT counselling',sw:'Somo la 1 · Ushauri wa TPT'},
+ l2:{en:'Lesson 2 · Bringing the household for screening',sw:'Somo la 2 · Kuhamasisha familia kupima'},
+ remediation:{en:'Remediation',sw:'Marekebisho'},
+ ifwrong:{en:'✗ IF WRONG ↓',sw:'✗ IKIWA SI SAHIHI ↓'},
+ retry:{en:'↺ BACK TO THE QUESTION — RETRY',sw:'↺ RUDI KWENYE SWALI — JARIBU TENA'},
+ ifcorrect:{en:'if correct →',sw:'ikiwa sahihi →'}
+};
+
+function trackHTML(steps){
+  let html='<div class="track">';
+  steps.forEach((s,i)=>{
+    const next=steps[i+1]?steps[i+1].id:'';
+    html+=`<div class="col" id="col_${s.id}" data-id="${s.id}" data-rem="${s.rem?s.rem.id:''}" data-next="${next}"
+            onmouseenter="hoverIn('${s.id}')" onmouseleave="hoverOut()" onclick="jumpTo('${s.id}')">
+       <div class="dot"></div>
+       <div class="stage type-${s.type}" id="${s.id}"><div class="stype">${rl(TYPELBL[s.type])||''}</div><div class="stitle">${rl(s.title)}</div><div class="ssyn">${rl(s.syn)}</div></div>`;
+    if(s.rem){
+      html+=`<div class="branchlbl">${rl(TLAB.ifwrong)}</div>
+        <div class="rem" id="${s.rem.id}"><div class="stype">${rl(TLAB.remediation)}</div><div class="stitle">${rl(s.rem.title)}</div><div class="ssyn">${rl(s.rem.syn)}</div><div class="retry">${rl(TLAB.retry)}</div></div>`;
+    }
+    if(s.note){ html+=`<div class="stnote">${rl(s.note)}</div>`; }
+    html+='</div>';
+    if(next){
+      const lbl=s.corr?`<span class="clbl">${rl(TLAB.ifcorrect)}</span>`:'';
+      html+=`<div class="conn" id="conn_${s.id}">${lbl}<span class="arw">›</span></div>`;
+    }
+  });
+  html+='</div>';return html;
+}
+function buildJourney(){
+  document.getElementById('jTitle').innerHTML=rl(UI.title);
+  document.getElementById('jSub').innerHTML=rl(UI.sub);
+  document.getElementById('legend').innerHTML=
+    `<span><i style="background:#2f6b4a"></i>${UI.legend[L][0]}</span>
+     <span><i style="background:#b07d2b"></i>${UI.legend[L][1]}</span>
+     <span><i style="background:#c8552f"></i>${UI.legend[L][2]}</span>
+     <span><i style="background:#2f6b4a"></i>${UI.legend[L][3]}</span>
+     <span><i style="background:#a8a296"></i>${UI.legend[L][4]}</span>`;
+  document.getElementById('themestrip').innerHTML=THEMES.map(t=>`<span class="chip${t[2]?' on':''}">${rl(t[1])}</span>`).join('');
+  document.getElementById('journeyHost').innerHTML=
+    '<div class="lessonblock" data-lesson="entry"><div class="tracklabel">'+rl(TLAB.entry)+'</div>'+trackHTML(ENTRYSTEPS)+'</div>'+
+    '<div class="branchnote">'+rl(TLAB.split)+'</div>'+
+    '<div class="lessonblock" data-lesson="l1"><div class="tracklabel l2">'+rl(TLAB.l1)+'</div>'+trackHTML(L1STEPS)+'</div>'+
+    '<div class="lessonblock" data-lesson="l2"><div class="tracklabel l2">'+rl(TLAB.l2)+'</div>'+trackHTML(L2STEPS)+'</div>';
+}
+let pinned=null;
+function applyHL(id){
+  const flow=document.getElementById('journeyHost');
+  flow.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  flow.querySelectorAll('.conn.hl').forEach(e=>e.classList.remove('hl'));
+  if(!id){flow.classList.remove('focus');return;}
+  flow.classList.add('focus');
+  const col=document.getElementById('col_'+id); if(!col)return;
+  const ids=[id]; if(col.dataset.rem)ids.push(col.dataset.rem); if(col.dataset.next)ids.push(col.dataset.next);
+  ids.forEach(x=>{const el=document.getElementById(x);if(el)el.classList.add('hl');});
+  const c=document.getElementById('conn_'+id); if(c)c.classList.add('hl');
+}
+function hoverIn(id){const b=document.getElementById('col_'+id);const blk=b&&b.closest('.lessonblock');
+  if(blk&&blk.classList.contains('dim'))return; applyHL(id);}
+function hoverOut(){applyHL(pinned);}
+function stage(id){
+  document.querySelectorAll('#journeyHost .col').forEach(c=>c.classList.remove('active','rem-on'));
+  const el=document.getElementById(id);
+  const col=el?el.closest('.col'):document.getElementById('col_'+id);
+  const lesson = id.indexOf('l2_')===0 ? 'l2' : (id==='trigger'||id==='menu' ? 'entry' : 'l1');
+  document.querySelectorAll('#journeyHost .lessonblock').forEach(b=>{
+    b.classList.remove('peek');
+    const isOther = (lesson==='entry') ? (b.dataset.lesson!=='entry') : (b.dataset.lesson!==lesson);
+    b.classList.toggle('dim', isOther);
+  });
+  if(col){col.classList.add('active'); if(el&&el.classList.contains('rem'))col.classList.add('rem-on');
+    try{col.scrollIntoView({behavior:'smooth',inline:'center',block:'center'});}catch(e){}}
+}
+function openZoom(){document.getElementById('zoomBody').innerHTML=document.getElementById('journeyHost').innerHTML;document.getElementById('zoom').classList.add('show');}
+function closeZoom(){document.getElementById('zoom').classList.remove('show');}
+
+/* ============ DEMO ENGINE (phone) ============ */
+const chat=document.getElementById('chat');
+const tray=document.getElementById('tray'),trayBody=document.getElementById('trayBody'),qhint=document.getElementById('qhint');
+let score=0,totalQ=2,vnId=0,wrong1=0,wrong2=0;
+function now(){const d=new Date();let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;}
+function scrollC(){chat.scrollTop=chat.scrollHeight;}
+function sysM(t){const e=document.createElement('div');e.className='sys';e.innerHTML=rl(t);chat.appendChild(e);scrollC();}
+function day(t){const e=document.createElement('div');e.className='day';e.textContent=rl(t);chat.appendChild(e);scrollC();}
+function bubble(content,dir='in',cls='',note=''){const row=document.createElement('div');row.className='row '+dir;const b=document.createElement('div');b.className='bubble '+cls;
+  let inner=rl(content); if(note)inner+='<span class="en">'+rl(note)+'</span>';
+  inner+='<span class="t">'+now()+(dir==='out'?' <span class="check">✓✓</span>':'')+'</span>';
+  b.innerHTML=inner;row.appendChild(b);chat.appendChild(row);scrollC();return b;}
+function scoreMsg(msg,note){score++;bubble({en:'🌟 '+rl(msg)+' You earned a star ⭐  <b>('+score+'/'+totalQ+')</b>',sw:'🌟 '+rl(msg)+' Umepata nyota ⭐  <b>('+score+'/'+totalQ+')</b>'},'in','reward',note);}
+
+function voiceNote(tag,secs,note){const id='vn'+(++vnId);
+  const bars='<svg viewBox="0 0 150 17" preserveAspectRatio="none">'+Array.from({length:46}).map((_,i)=>{const h=3+Math.abs(Math.sin(i*0.8))*12;const y=(17-h)/2;return `<rect x="${i*3.2}" y="${y}" width="1.6" height="${h}" rx="0.8" fill="#c4ccd0"/>`}).join('')+'</svg>';
+  const html=`<div class="tag">🔊 ${rl(tag)}</div><div class="vn"><button class="play" id="${id}b">▶</button><div class="mid"><div class="track2"><div class="bars">${bars}</div><div class="knob" id="${id}k"></div></div><div class="meta"><span id="${id}t">0:${String(secs).padStart(2,'0')}</span><span>voice note</span></div></div><div class="av">🩺<span class="mic">🎙️</span></div></div><audio id="${id}a" src="${CHIME}" preload="auto"></audio>`;
+  const b=bubble({en:html,sw:html},'in',note?'':'',note);
+  const a=b.querySelector('#'+id+'a'),btn=b.querySelector('#'+id+'b'),kn=b.querySelector('#'+id+'k'),tt=b.querySelector('#'+id+'t');
+  let timer=null,t0=0,elapsed=0;
+  function reset(){clearInterval(timer);timer=null;elapsed=0;kn.style.left='0%';tt.textContent='0:'+String(secs).padStart(2,'0');btn.textContent='▶';}
+  btn.onclick=()=>{
+    if(timer){clearInterval(timer);timer=null;btn.textContent='▶';return;}
+    try{a.currentTime=0;a.play();}catch(e){}
+    btn.textContent='❚❚';t0=Date.now()-elapsed;
+    timer=setInterval(()=>{elapsed=Date.now()-t0;const f=Math.min(1,elapsed/(secs*1000));kn.style.left=(f*100)+'%';const r=Math.max(0,Math.ceil(secs-elapsed/1000));tt.textContent='0:'+String(r).padStart(2,'0');if(f>=1)reset();},80);
+  };
+  reset();return b;}
+
+/* ---- inline SVG aids (data-light, language-aware) ---- */
+function svgCard(inner){return '<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="250" fill="#fbf6ec"/>'+inner+'</svg>';}
+function lungIcon(x,y,sc,dots){ // simple lungs with optional germ dots
+  let g=`<g transform="translate(${x},${y}) scale(${sc})"><path d="M22 4 v20 M22 24 c0 14 -14 8 -14 24 c0 12 12 14 12 2 c0 -10 2 -26 2 -26 Z" fill="#d7ccc0" stroke="#9b8e7d" stroke-width="1.4"/><path d="M22 24 c0 14 14 8 14 24 c0 12 -12 14 -12 2 c0 -10 -2 -26 -2 -26 Z" fill="#d7ccc0" stroke="#9b8e7d" stroke-width="1.4"/>`;
+  for(let i=0;i<dots;i++){const px=8+Math.random()*28,py=30+Math.random()*22;g+=`<circle cx="${px}" cy="${py}" r="2.4" fill="#c8392b"/>`;}
+  return g+'</g>';
+}
+function imgHousehold(){
+  const T=L==='en'?{t:'One TB case at home → the whole household may be at risk',h:'Home',ppl:['adult','child <5','PLHIV','contact']}
+                   :{t:'Mgonjwa 1 wa TB nyumbani → familia nzima yaweza kuwa hatarini',h:'Nyumba',ppl:['mtu mzima','mtoto <5','VVU','aliyekaribu']};
+  let people='';const lbls=T.ppl;for(let i=0;i<4;i++){const x=58+i*70;people+=`<g transform="translate(${x},120)"><circle cx="0" cy="0" r="11" fill="${i===1?'#c8552f':'#3f6f8f'}"/><rect x="-10" y="13" width="20" height="26" rx="8" fill="${i===1?'#c8552f':'#3f6f8f'}"/><text x="0" y="56" font-size="9" fill="#4a4034" text-anchor="middle">${lbls[i]}</text></g>`;}
+  return svgCard(`<text x="180" y="26" font-size="12.5" fill="#0e6b5f" text-anchor="middle" font-weight="bold">${T.t}</text>
+   <path d="M40 70 l50 -34 l50 34 Z" fill="#e7c99a" stroke="#cda86a"/><rect x="55" y="70" width="70" height="34" fill="#f0ddbb" stroke="#cda86a"/>
+   <text x="90" y="60" font-size="9" fill="#7a6a4f" text-anchor="middle">${T.h}</text>
+   ${people}
+   <path d="M30 178 q150 26 300 0" fill="none" stroke="#e0a96d" stroke-width="2" opacity="0.5"/>
+   <text x="180" y="210" font-size="9.5" fill="#8a6d1f" text-anchor="middle">${L==='en'?'≈ 1 in 10 with latent TB will develop active TB without treatment':'≈ 1 kati ya 10 wenye TB fiche watapata TB hai bila tiba'}</text>`);
+}
+function imgPrevention(){
+  const T=L==='en'?{t:'TB prevention — Healthy → Latent TB → Active TB',a:'Healthy',b:'Latent TB',c:'Active TB',sa:'no infection',sb:'no symptoms',sc:'ill & infectious',f:'TPT prevents latent TB becoming active'}
+                   :{t:'Kuzuia TB — Mzima → TB fiche → TB hai',a:'Mzima',b:'TB fiche',c:'TB hai',sa:'hakuna maambukizi',sb:'hakuna dalili',sc:'mgonjwa & ambukizi',f:'TPT huzuia TB fiche kuwa hai'};
+  return svgCard(`<text x="180" y="24" font-size="12.5" fill="#0e6b5f" text-anchor="middle" font-weight="bold">${T.t}</text>
+   ${lungIcon(40,55,1.5,0)}<text x="62" y="170" font-size="10" fill="#23303a" text-anchor="middle" font-weight="bold">${T.a}</text><text x="62" y="184" font-size="8" fill="#5a6a72" text-anchor="middle">${T.sa}</text>
+   <text x="128" y="110" font-size="16" fill="#c8552f">›</text>
+   ${lungIcon(150,55,1.5,3)}<text x="172" y="170" font-size="10" fill="#23303a" text-anchor="middle" font-weight="bold">${T.b}</text><text x="172" y="184" font-size="8" fill="#5a6a72" text-anchor="middle">${T.sb}</text>
+   <text x="238" y="110" font-size="16" fill="#c8552f">›</text>
+   ${lungIcon(260,55,1.5,9)}<text x="282" y="170" font-size="10" fill="#23303a" text-anchor="middle" font-weight="bold">${T.c}</text><text x="282" y="184" font-size="8" fill="#5a6a72" text-anchor="middle">${T.sc}</text>
+   <rect x="30" y="200" width="300" height="30" rx="6" fill="#eaf2ec" stroke="#bcdcc8"/><text x="180" y="219" font-size="10" fill="#2f6b4a" text-anchor="middle" font-weight="bold">🛡️ ${T.f}</text>`);
+}
+function imgCounsel(){
+  const T=L==='en'?{t:'Sit calmly and explain — screening is the first step',c:'CHP',f:'family'}
+                   :{t:'Keti kwa utulivu na ueleze — kupima ni hatua ya kwanza',c:'CHP',f:'familia'};
+  return svgCard(`<text x="180" y="26" font-size="12.5" fill="#0e6b5f" text-anchor="middle" font-weight="bold">${T.t}</text>
+   <g transform="translate(70,150)"><circle cx="0" cy="-40" r="16" fill="#2f6b4a"/><rect x="-16" y="-22" width="32" height="40" rx="12" fill="#2f6b4a"/><text x="0" y="38" font-size="10" fill="#4a4034" text-anchor="middle" font-weight="bold">${T.c}</text></g>
+   <g transform="translate(180,150)"><circle cx="0" cy="-36" r="13" fill="#3f6f8f"/><rect x="-13" y="-20" width="26" height="34" rx="10" fill="#3f6f8f"/></g>
+   <g transform="translate(230,155)"><circle cx="0" cy="-30" r="11" fill="#b07d2b"/><rect x="-11" y="-16" width="22" height="28" rx="9" fill="#b07d2b"/></g>
+   <g transform="translate(275,150)"><circle cx="0" cy="-36" r="13" fill="#3f6f8f"/><rect x="-13" y="-20" width="26" height="34" rx="10" fill="#3f6f8f"/><text x="0" y="38" font-size="10" fill="#4a4034" text-anchor="middle" font-weight="bold">${T.f}</text></g>
+   <path d="M92 105 q40 -14 70 0" fill="none" stroke="#cdbf9f" stroke-width="2" stroke-dasharray="3 3"/>`);
+}
+function imgBubble(svg,cap,note){const row=document.createElement('div');row.className='row in';const b=document.createElement('div');b.className='bubble imgcard';
+  b.innerHTML=svg+'<div class="cap">'+rl(cap)+(note?'<span class="en">'+rl(note)+'</span>':'')+'<span class="t">'+now()+'</span></div>';
+  row.appendChild(b);chat.appendChild(row);scrollC();}
+function videoBubble(){const row=document.createElement('div');row.className='row in';const b=document.createElement('div');b.className='bubble videocard';
+  const poster=svgCard(`<rect width="360" height="250" fill="#0e2a25"/><text x="180" y="118" font-size="15" fill="#cfe9bd" text-anchor="middle" font-weight="bold">Afya Rafiki</text><text x="180" y="142" font-size="12" fill="#9fc7b3" text-anchor="middle">${L==='en'?'The TPT talk · refresher video':'Mazungumzo ya TPT · video ya marudio'}</text>`);
+  const meta=L==='en'?'📹 The TPT talk · 0:41 · placeholder video':'📹 Mazungumzo ya TPT · 0:41 · video ya majaribio';
+  const note=L==='en'?'Same lesson as a short video. A poster stands in here; production would use a produced Swahili / English clip.':'Somo lile lile kama video fupi. Bango limewekwa hapa; toleo halisi lingekuwa video ya Kiswahili / Kiingereza.';
+  b.innerHTML=`<div class="poster" onclick="this.querySelector('.pbtn span').textContent='▶'">${poster}<div class="pbtn"><span>▶</span></div><div class="dur">0:41</div></div><div class="meta">${meta}</div><span class="en">${note}</span><span class="t">'+now()+'</span>`.replace("'+now()+'",now());
+  row.appendChild(b);chat.appendChild(row);scrollC();}
+
+function clearChoices(){tray.classList.remove('show');setTimeout(()=>{if(!tray.classList.contains('show')){trayBody.innerHTML='';qhint.textContent='';}},340);}
+function showChoices(list,header){trayBody.innerHTML='';qhint.innerHTML=rl(header)||'';
+  document.getElementById('trayLbl').innerHTML=rl(UI.trayLbl);
+  list.forEach(c=>{const btn=document.createElement('button');btn.className='choice';
+    const lead=c.num?`<span class="num">${c.num}</span>`:(c.ic?`<span class="ic">${c.ic}</span>`:'');
+    btn.innerHTML=lead+'<span>'+rl(c.label)+(c.sub?`<small>${rl(c.sub)}</small>`:'')+'</span>';
+    btn.onclick=()=>{const e=rl(c.echo); if(c.echo!==false)bubble(e||c.label,'out');trayBody.innerHTML='';qhint.textContent='';tray.classList.remove('show');c.go();};
+    trayBody.appendChild(btn);});
+  requestAnimationFrame(()=>tray.classList.add('show'));setTimeout(scrollC,120);setTimeout(scrollC,430);}
+function typing(ms,then){const row=document.createElement('div');row.className='row in';const t=document.createElement('div');t.className='typing';t.innerHTML='<span></span><span></span><span></span>';row.appendChild(t);chat.appendChild(row);scrollC();setTimeout(()=>{row.remove();then();},ms);}
+function seq(steps,done){let i=0;(function nxt(){if(i>=steps.length){done&&done();return;}const s=steps[i++];typing(s.wait||650,()=>{s.run();nxt();});})();}
+
+function restart(){document.querySelectorAll('audio,video').forEach(m=>{try{m.pause()}catch(e){}});chat.innerHTML='';clearChoices();score=0;vnId=0;wrong1=0;wrong2=0;buildJourney();start();}
+
+/* ============ START + MENU ============ */
+function start(){stage('trigger');day({en:'TODAY',sw:'LEO'});sysM({en:'🔒 Messages are end-to-end encrypted.',sw:'🔒 Ujumbe umesimbwa mwanzo hadi mwisho.'});
+  seq([
+    {wait:500,run:()=>bubble({en:'Hello Amina. A new TB case has been registered in your area.',sw:'Habari Amina. Mgonjwa mpya wa TB ameandikishwa katika eneo lako.'})},
+    {wait:850,run:()=>bubble({en:'Shall we do a short 8-minute refresher before your visit? Choose below.',sw:'Tufanye marudio mafupi ya dakika 8 kabla ya ziara yako? Chagua hapa chini.'})},
+  ],menu);}
+function menu(){stage('menu');
+  showChoices([
+    {num:'1.',label:{en:'TPT counselling — key points',sw:'Ushauri wa TPT — mambo muhimu'},sub:{en:'~8 min',sw:'~dak 8'},echo:{en:'Lesson: TPT counselling',sw:'Somo: Ushauri wa TPT'},go:kitabIntro},
+    {num:'2.',label:{en:'Bringing the household for screening',sw:'Kuhamasisha familia kupima'},sub:{en:'~8 min',sw:'~dak 8'},echo:{en:'Lesson 2',sw:'Somo la 2'},go:l2Intro},
+    {num:'3.',label:{en:'TPT register — tracking doses',sw:'Rejista ya TPT — kufuatilia dozi'},sub:{en:'Coming soon',sw:'Inakuja hivi karibuni'},echo:{en:'Lesson 3',sw:'Somo la 3'},go:lesson3Soon},
+  ],{en:'Theme 2 — choose a lesson',sw:'Mada ya 2 — chagua somo'});}
+function lesson3Soon(){bubble({en:'The register lesson isn’t in this demo yet — coming soon.',sw:'Somo la rejista bado halijawekwa kwenye demo hii — linakuja hivi karibuni.'});setTimeout(menu,850);}
+
+/* ============ LESSON 1 — TPT counselling ============ */
+function kitabIntro(){stage('anchor');score=0;wrong1=0;wrong2=0;
+  seq([
+    {wait:650,run:()=>bubble({en:'<b>Lesson: TPT counselling.</b> We’ll cover the <b>key points</b> you can share with a household about TB Preventive Therapy. Time: ~8 min.',sw:'<b>Somo: Ushauri wa TPT.</b> Tutapitia <b>mambo muhimu</b> unayoweza kushiriki na familia kuhusu Tiba ya Kuzuia TB. Muda: ~dak 8.'})},
+  ],()=>showChoices([{ic:'▶',label:{en:'Yes, let’s start',sw:'Ndiyo, tuanze'},echo:{en:'Start',sw:'Tuanze'},go:scenarioQ}],{en:'Tap to begin',sw:'Gusa kuanza'}));}
+function scenarioQ(){stage('q1');
+  seq([{wait:600,run:()=>bubble({en:'First, a question. A household has one member with confirmed TB. <b>Who should be offered TPT (TB Preventive Therapy)?</b>',sw:'Kwanza, swali. Familia ina mtu mmoja aliyethibitishwa kuwa na TB. <b>Nani anastahili kupewa TPT (Tiba ya Kuzuia TB)?</b>'})}],()=>{
+    showChoices([
+      {num:'1.',label:{en:'Only the person with TB',sw:'Mgonjwa wa TB pekee'},go:scenarioWrong},
+      {num:'2.',label:{en:'Only the adults at home',sw:'Watu wazima pekee nyumbani'},go:scenarioWrong},
+      {num:'3.',label:{en:'All eligible household contacts — especially under-5s & people living with HIV',sw:'Watu wote wa nyumbani wanaostahili — hasa watoto chini ya 5 na wanaoishi na VVU'},go:scenarioRight},
+    ],{en:'Choose your answer',sw:'Chagua jibu lako'});});}
+function scenarioWrong(){stage('r1');wrong1++;
+  if(wrong1===1){
+    seq([
+      {wait:450,run:()=>bubble({en:'❌ <b>That’s not correct.</b>',sw:'❌ <b>Hilo si sahihi.</b>'},'in','wrong')},
+      {wait:750,run:()=>bubble({en:'👪 TB doesn’t stay with one person. Everyone who shares the home can be exposed — so TPT is offered to <b>all eligible contacts</b>, especially under-5 children and people living with HIV. 🛡️',sw:'👪 TB haibaki kwa mtu mmoja. Kila anayeishi nyumbani anaweza kuathirika — kwa hivyo TPT hutolewa kwa <b>watu wote wanaostahili</b>, hasa watoto chini ya 5 na watu wanaoishi na VVU. 🛡️'})},
+    ],()=>showChoices([{ic:'↩',label:{en:'Try again',sw:'Jaribu tena'},echo:{en:'Try again',sw:'Jaribu tena'},go:scenarioQ}]));
+  } else if(wrong1===2){
+    seq([
+      {wait:450,run:()=>bubble({en:'❌ <b>Still not right.</b> No problem — let’s look at a picture and a short voice note 👇',sw:'❌ <b>Bado si sahihi.</b> Si neno — hebu tuangalie picha na ujumbe mfupi wa sauti 👇'},'in','wrong')},
+      {wait:650,run:()=>imgBubble(imgHousehold(),{en:'One TB case at home means the whole household may be at risk.',sw:'Mgonjwa mmoja wa TB nyumbani humaanisha familia nzima inaweza kuwa hatarini.'})},
+      {wait:700,run:()=>voiceNote({en:'Listen again · 0:13',sw:'Sikiliza tena · 0:13'},13,{en:'A short voice note re-explaining this point.',sw:'Ujumbe mfupi wa sauti unaoeleza tena jambo hili.'})},
+    ],()=>showChoices([{ic:'↩',label:{en:'Answer again',sw:'Jibu tena'},echo:{en:'Try again',sw:'Jaribu tena'},go:scenarioQ}]));
+  } else {
+    seq([
+      {wait:450,run:()=>bubble({en:'❌ <b>Still not correct.</b> Don’t worry — I’ve put the key points into a short <b>refresher</b> 👇',sw:'❌ <b>Bado si sahihi.</b> Usijali — nimeweka mambo muhimu kwenye <b>marudio</b> mafupi 👇'},'in','wrong')},
+      {wait:750,run:videoBubble},
+      {wait:700,run:()=>bubble({en:'I’ve also flagged this for your <b>CHA</b> — it will be covered at the next community-unit meeting.',sw:'Nimemjulisha pia <b>CHA</b> wako — litashughulikiwa kwenye mkutano ujao wa kitengo cha jamii.'},'in','reward',{en:'Persistent gaps escalate to the supervisor (CHA) — mirroring community-health training models.',sw:'Mapengo yanayoendelea hupelekwa kwa msimamizi (CHA) — kuiga miundo ya mafunzo ya afya ya jamii.'})},
+      {wait:700,run:()=>bubble({en:'✅ <b>Correct answer:</b> all eligible household contacts. Let’s move on.',sw:'✅ <b>Jibu sahihi:</b> watu wote wa nyumbani wanaostahili. Tuendelee.'})},
+    ],coreDeliver);
+  }}
+function scenarioRight(){
+  seq([
+    {wait:500,run:()=>bubble({en:'Correct. All eligible household contacts.',sw:'Sahihi. Watu wote wa nyumbani wanaostahili.'})},
+    {wait:500,run:()=>scoreMsg({en:'Correct answer.',sw:'Jibu sahihi.'},{en:'A visible scorecard — recognition arrives as a chat message; WhatsApp has no built-in score panel.',sw:'Alama zinazoonekana — pongezi huja kama ujumbe; WhatsApp haina paneli ya alama.'})},
+  ],coreDeliver);}
+function coreDeliver(){stage('core');
+  seq([{wait:650,run:()=>bubble({en:'Now I’ll share the <b>key points</b> you can explain to a household — one at a time 👇',sw:'Sasa nitashiriki <b>mambo muhimu</b> unayoweza kueleza familia — moja baada ya jingine 👇'})}],()=>coreText(1));}
+const corePoints=[
+ {en:'🌬️ <b>Point 1.</b> TB spreads through the air. When someone with untreated TB coughs, the people around them can breathe in the germs 🦠.',sw:'🌬️ <b>Jambo la 1.</b> TB huenea kupitia hewa. Mtu mwenye TB asiyetibiwa anapokohoa, watu walio karibu wanaweza kuvuta vijidudu 🦠.'},
+ {en:'🫁 <b>Point 2.</b> The germs can settle quietly — this is <b>latent TB</b>. The person feels well, with no symptoms — but about <b>1 in 10</b> will later develop active TB. 🚫😟',sw:'🫁 <b>Jambo la 2.</b> Vijidudu vinaweza kutulia kimya — hii ni <b>TB fiche</b>. Mtu anajisikia mzima, bila dalili — lakini takriban <b>1 kati ya 10</b> atapata TB hai baadaye. 🚫😟'},
+ {en:'🛡️ <b>Point 3.</b> TB Preventive Therapy (TPT) stops latent TB becoming active — it’s <b>60–90% effective</b> and it’s <b>free</b> 🆓. Offered to people living with HIV, household contacts, under-5 child contacts, health workers & others at risk.',sw:'🛡️ <b>Jambo la 3.</b> Tiba ya Kuzuia TB (TPT) huzuia TB fiche kuwa hai — ina ufanisi wa <b>60–90%</b> na ni <b>bure</b> 🆓. Hutolewa kwa watu wanaoishi na VVU, watu wa nyumbani, watoto chini ya 5, wahudumu wa afya na wengine walio hatarini.'},
+ {en:'💊 <b>Point 4.</b> The regimen depends on age & HIV status: <b>3HP</b> (one dose weekly for 12 weeks) for ages 15+; <b>3RH</b> (daily for 3 months) for HIV-negative under-15s; <b>6H</b> (daily for 6 months) for certain HIV medicines or pregnancy. Vitamin B6 with all.',sw:'💊 <b>Jambo la 4.</b> Aina ya tiba hutegemea umri na hali ya VVU: <b>3HP</b> (dozi moja kwa wiki kwa wiki 12) kwa miaka 15+; <b>3RH</b> (kila siku kwa miezi 3) kwa walio chini ya 15 wasio na VVU; <b>6H</b> (kila siku kwa miezi 6) kwa dawa fulani za VVU au ujauzito. Vitamini B6 na zote.'},
+ {en:'⚠️ <b>Point 5.</b> First rule out active TB (cough, fever, night sweats, weight loss). TPT side-effects are usually mild — <b>don’t stop the medicine</b>; report to the CHA or health facility 📞.',sw:'⚠️ <b>Jambo la 5.</b> Kwanza ondoa uwezekano wa TB hai (kikohozi, homa, jasho la usiku, kupungua uzito). Madhara ya TPT mara nyingi ni madogo — <b>usiache dawa</b>; ripoti kwa CHA au kituo cha afya 📞.'},
+];
+function coreText(n){const f=corePoints[n-1];
+  seq([{wait:600,run:()=>bubble(f)}],()=>{
+    if(n<5) showChoices([
+        {ic:'▸',label:{en:'Next',sw:'Endelea'},sub:{en:'Next ('+n+'/5)',sw:'Endelea ('+n+'/5)'},echo:{en:'Next',sw:'Endelea'},go:()=>coreText(n+1)},
+        {ic:'↺',label:{en:'Repeat',sw:'Rudia'},sub:{en:'Repeat this point',sw:'Rudia jambo hili'},echo:{en:'Repeat',sw:'Rudia'},go:()=>{bubble({en:'Okay.',sw:'Sawa.'});setTimeout(()=>coreText(n),450);}},
+      ],{en:'Tap to continue',sw:'Gusa kuendelea'});
+    else lessonSummary();});}
+function lessonSummary(){stage('summary');wrong2=0;
+  seq([
+    {wait:650,run:()=>bubble({en:'All 5 points covered 🙌 A short recap 👇',sw:'Mambo yote 5 yamekamilika 🙌 Muhtasari mfupi 👇'})},
+    {wait:700,run:()=>bubble({en:'<b class="h">Summary</b><ol><li>🌬️ Air carries TB germs</li><li>🫁 Germs settle = latent TB (1 in 10 progress)</li><li>🛡️ TPT prevents active TB — free</li><li>💊 Regimen by age/HIV (3HP / 3RH / 6H) + Vit B6</li><li>⚠️ Mild side-effects → tell the CHA, don’t stop</li></ol>',sw:'<b class="h">Muhtasari</b><ol><li>🌬️ Hewa hubeba vijidudu vya TB</li><li>🫁 Vijidudu hutulia = TB fiche (1 kati ya 10 huendelea)</li><li>🛡️ TPT huzuia TB hai — bure</li><li>💊 Tiba kwa umri/VVU (3HP / 3RH / 6H) + Vit B6</li><li>⚠️ Madhara madogo → mwambie CHA, usiache</li></ol>'},'in','summary')},
+    {wait:700,run:()=>bubble({en:'The same lesson is also available as an image, voice note and video — to revise 👇',sw:'Somo hili pia lipo kama picha, sauti na video — kwa marudio 👇'})},
+    {wait:700,run:()=>imgBubble(imgPrevention(),{en:'TB prevention card — to show or forward to the household.',sw:'Kadi ya kuzuia TB — kuonyesha au kutuma kwa familia.'},{en:'A data-light image that works as a memory cue (inline SVG).',sw:'Picha nyepesi inayofanya kazi kama kikumbusho (SVG ndani).'})},
+    {wait:650,run:()=>voiceNote({en:'Full lesson · 0:13',sw:'Somo kamili · 0:13'},13,{en:'In production: the full lesson in a warm regional voice.',sw:'Toleo halisi: somo kamili kwa sauti ya kienyeji yenye joto.'})},
+    {wait:700,run:videoBubble},
+  ],()=>showChoices([{ic:'▸',label:{en:'Continue to the recap',sw:'Endelea na marudio'},echo:{en:'Next',sw:'Endelea'},go:recapQ}],{en:'Tap to continue',sw:'Gusa kuendelea'}));}
+function recapQ(){stage('q2');
+  seq([
+    {wait:600,run:()=>bubble({en:'Let’s quickly recap what we learned today 😊',sw:'Hebu tupitie kwa haraka tuliyojifunza leo 😊'})},
+    {wait:750,run:()=>bubble({en:'<b>If someone on TPT feels tired or nauseous, what should they do?</b>',sw:'<b>Mtu aliye kwenye TPT akihisi uchovu au kichefuchefu, afanye nini?</b>'})},
+  ],()=>{
+    showChoices([
+      {num:'1.',label:{en:'Stop the medicine immediately',sw:'Aache dawa mara moja'},go:recapWrong},
+      {num:'2.',label:{en:'Stay home without telling anyone',sw:'Abaki nyumbani bila kumwambia mtu'},go:recapWrong},
+      {num:'3.',label:{en:'Contact the CHA / health facility and keep taking the medicine',sw:'Awasiliane na CHA / kituo cha afya na aendelee na dawa'},go:recapRight},
+    ],{en:'Choose your answer',sw:'Chagua jibu lako'});});}
+function recapWrong(){stage('r2');wrong2++;
+  if(wrong2===1){
+    seq([
+      {wait:450,run:()=>bubble({en:'❌ <b>That’s not correct.</b>',sw:'❌ <b>Hilo si sahihi.</b>'},'in','wrong')},
+      {wait:700,run:()=>bubble({en:'Stopping the medicine isn’t right — it leaves TB protection incomplete.',sw:'Kuacha dawa si sahihi — kunaacha kinga dhidi ya TB bila kukamilika.'})},
+    ],()=>showChoices([{ic:'↩',label:{en:'Try again',sw:'Jaribu tena'},echo:{en:'Try again',sw:'Jaribu tena'},go:recapQ}]));
+  } else if(wrong2===2){
+    seq([
+      {wait:450,run:()=>bubble({en:'❌ <b>Still not right.</b> Listen once more 👇',sw:'❌ <b>Bado si sahihi.</b> Sikiliza tena 👇'},'in','wrong')},
+      {wait:700,run:()=>bubble({en:'Side-effects are usually mild. The key thing: <b>don’t stop</b>, and tell the CHA / health facility.',sw:'Madhara mara nyingi ni madogo. Jambo muhimu: <b>usiache</b>, na mwambie CHA / kituo cha afya.'})},
+      {wait:650,run:()=>voiceNote({en:'Listen again · 0:14',sw:'Sikiliza tena · 0:14'},14,{en:'A short voice note on what to do about side-effects.',sw:'Ujumbe mfupi wa sauti kuhusu nini cha kufanya kuhusu madhara.'})},
+    ],()=>showChoices([{ic:'↩',label:{en:'Answer again',sw:'Jibu tena'},echo:{en:'Try again',sw:'Jaribu tena'},go:recapQ}]));
+  } else {
+    seq([
+      {wait:450,run:()=>bubble({en:'❌ <b>Still not correct.</b> No worries — I’ve bundled the points into a refresher 👇',sw:'❌ <b>Bado si sahihi.</b> Usijali — nimeweka mambo kwenye marudio 👇'},'in','wrong')},
+      {wait:700,run:videoBubble},
+      {wait:700,run:()=>bubble({en:'Flagged for your <b>CHA</b> too.',sw:'Nimemjulisha <b>CHA</b> wako pia.'},'in','reward')},
+      {wait:700,run:()=>bubble({en:'✅ <b>Correct answer:</b> contact the CHA / health facility.',sw:'✅ <b>Jibu sahihi:</b> wasiliana na CHA / kituo cha afya.'})},
+    ],afterRecap);
+  }}
+function recapRight(){seq([{wait:500,run:()=>scoreMsg({en:'Correct answer.',sw:'Jibu sahihi.'})}],afterRecap);}
+function afterRecap(){
+  seq([
+    {wait:650,run:()=>bubble({en:'Don’t stop for mild side-effects — contact the CHA; a clinician is involved if needed.',sw:'Usiache kwa madhara madogo — wasiliana na CHA; daktari atahusishwa ikihitajika.'})},
+    {wait:750,run:()=>voiceNote({en:'Key message · 0:14',sw:'Ujumbe muhimu · 0:14'},14,{en:'In production: a warm regional voice. “Preventive therapy, taken fully, keeps the whole household safe.”',sw:'Toleo halisi: sauti ya kienyeji yenye joto. “Tiba ya kuzuia, ikitumiwa kikamilifu, hulinda familia nzima.”'})},
+  ],askWindow);}
+function askWindow(){stage('ask');
+  seq([
+    {wait:650,run:()=>bubble({en:'Any questions? You can send a voice note or text.',sw:'Una swali? Unaweza kutuma ujumbe wa sauti au maandishi.'})},
+    {wait:600,run:()=>sysM({en:'ℹ️ Phase 1 note · Voice note &amp; Q&amp;A isn’t built yet — shown here as a placeholder for where it could go.',sw:'ℹ️ Awamu ya 1 · Ujumbe wa sauti na Maswali bado haijajengwa — imeonyeshwa hapa kama nafasi ya pale inapoweza kuwa.'})},
+  ],()=>{
+    showChoices([
+      {ic:'🎙',label:{en:'Send a voice note',sw:'Tuma ujumbe wa sauti'},sub:{en:'Ask by voice (placeholder)',sw:'Uliza kwa sauti (majaribio)'},echo:{en:'🎙 Voice note (0:12)',sw:'🎙 Ujumbe wa sauti (0:12)'},go:askSent},
+      {ic:'✔',label:{en:'No, all clear',sw:'Hapana, nimeelewa'},sub:{en:'No questions',sw:'Hakuna swali'},echo:{en:'Understood, thank you',sw:'Nimeelewa, asante'},go:finish},
+    ],{en:'To ask a question',sw:'Kuuliza swali'});});}
+function askSent(){seq([{wait:700,run:()=>bubble({en:'Got it — this clinical question has been routed to your <b>CHA</b>. Reply in 1–2 days. Common questions are auto-answered.',sw:'Imepokelewa — swali hili la kitabibu limepelekwa kwa <b>CHA</b> wako. Jibu ndani ya siku 1–2. Maswali ya kawaida hujibiwa moja kwa moja.'})}],finish);}
+function finish(){stage('done');
+  const stars='⭐'.repeat(score)||'—';
+  seq([
+    {wait:800,run:()=>bubble({en:'🎉 <b>Lesson complete!</b> You got '+score+'/'+totalQ+' correct — earned '+stars+'! You’ve unlocked the “TPT Counselling” badge 🏅',sw:'🎉 <b>Somo limekamilika!</b> Umepata '+score+'/'+totalQ+' sahihi — umepata '+stars+'! Umefungua beji ya “Ushauri wa TPT” 🏅'},'in','reward')},
+    {wait:800,run:()=>bubble({en:'You’re ready for your visit 💪',sw:'Uko tayari kwa ziara yako 💪'})},
+    {wait:800,run:()=>bubble({en:'There are more lessons in Theme 2. Do another now, or I can send the next one later 👇',sw:'Kuna masomo zaidi katika Mada ya 2. Fanya jingine sasa, au nitakutumia lijalo baadaye 👇'})},
+  ],()=>showChoices([
+      {num:'2.',label:{en:'Bringing the household for screening',sw:'Kuhamasisha familia kupima'},sub:{en:'Lesson 2 · now',sw:'Somo la 2 · sasa'},echo:{en:'Open Lesson 2',sw:'Fungua Somo la 2'},go:l2Intro},
+      {num:'3.',label:{en:'TPT register — tracking doses',sw:'Rejista ya TPT — kufuatilia dozi'},sub:{en:'Lesson 3 · coming soon',sw:'Somo la 3 · linakuja'},echo:{en:'Lesson 3',sw:'Somo la 3'},go:lesson3Soon},
+      {ic:'🗓',label:{en:'Next Monday, 6pm',sw:'Jumatatu ijayo, saa 12 jioni'},sub:{en:'Schedule the next lesson',sw:'Panga somo lijalo'},echo:{en:'Schedule next Monday 6pm',sw:'Panga Jumatatu saa 12 jioni'},go:reminderSet},
+      {ic:'↺',label:{en:'Replay the demo',sw:'Cheza demo tena'},sub:{en:'Restart',sw:'Anza upya'},echo:false,go:restart},
+  ],{en:'What next?',sw:'Nini kifuatacho?'}));}
+
+/* ============ LESSON 2 — Bringing the household for screening ============ */
+function l2Intro(){stage('l2_anchor');score=0;wrong1=0;wrong2=0;
+  seq([{wait:650,run:()=>bubble({en:'<b>Lesson: Bringing the household for screening.</b> Today — how to bring the family for TB screening calmly, without conflict. ~8 min.',sw:'<b>Somo: Kuhamasisha familia kupima.</b> Leo — jinsi ya kuhamasisha familia kupima TB kwa utulivu, bila ugomvi. ~dak 8.'})}],
+   ()=>showChoices([{ic:'▶',label:{en:'Yes, let’s start',sw:'Ndiyo, tuanze'},echo:{en:'Start',sw:'Tuanze'},go:l2ScenarioQ}],{en:'Tap to begin',sw:'Gusa kuanza'}));}
+function l2ScenarioQ(){stage('l2_q1');
+  seq([
+    {wait:600,run:()=>bubble({en:'A situation 👇 The family says: “We’re all fine, we don’t need a test.”',sw:'Hali 👇 Familia inasema: “Sote tuko sawa, hatuhitaji kupima.”'})},
+    {wait:750,run:()=>bubble({en:'<b>What should the CHP do first?</b>',sw:'<b>CHP afanye nini kwanza?</b>'})},
+  ],()=>showChoices([
+     {num:'1.',label:{en:'Insist loudly that they must test',sw:'Asisitize kwa nguvu kwamba lazima wapime'},go:l2ScenarioWrong},
+     {num:'2.',label:{en:'Exaggerate the TB risk to scare them',sw:'Atie chumvi hatari ya TB ili kuwatisha'},go:l2ScenarioWrong},
+     {num:'3.',label:{en:'Calmly explain — infection can be symptomless; screening is the first step',sw:'Aeleze kwa utulivu — maambukizi yanaweza kuwa bila dalili; kupima ni hatua ya kwanza'},go:l2ScenarioRight},
+     {num:'4.',label:{en:'Call the CHA straight away',sw:'Amwite CHA mara moja'},go:l2ScenarioWrong},
+   ],{en:'Choose your answer',sw:'Chagua jibu lako'}));}
+function l2ScenarioWrong(){stage('l2_r1');wrong1++;
+  if(wrong1===1){ seq([
+    {wait:450,run:()=>bubble({en:'❌ <b>That’s not the right approach.</b>',sw:'❌ <b>Huo si mtindo sahihi.</b>'},'in','wrong')},
+    {wait:750,run:()=>bubble({en:'🚫 Fear or force doesn’t work. 🤝 Explain <b>calmly</b> — many people look healthy yet can still be infected, so screening is the first step. 🧪',sw:'🚫 Hofu au nguvu hazifanyi kazi. 🤝 Eleza <b>kwa utulivu</b> — watu wengi huonekana wazima lakini wanaweza kuwa na maambukizi, kwa hivyo kupima ni hatua ya kwanza. 🧪'})},
+  ],()=>showChoices([{ic:'↩',label:{en:'Try again',sw:'Jaribu tena'},echo:{en:'Try again',sw:'Jaribu tena'},go:l2ScenarioQ}])); }
+  else if(wrong1===2){ seq([
+    {wait:450,run:()=>bubble({en:'❌ <b>Still not right.</b> Let’s use a picture and a short voice note 👇',sw:'❌ <b>Bado si sahihi.</b> Hebu tutumie picha na ujumbe mfupi wa sauti 👇'},'in','wrong')},
+    {wait:650,run:()=>imgBubble(imgCounsel(),{en:'Sit calmly and explain — screening is the first step.',sw:'Keti kwa utulivu na ueleze — kupima ni hatua ya kwanza.'})},
+    {wait:700,run:()=>voiceNote({en:'Listen again · 0:13',sw:'Sikiliza tena · 0:13'},13,{en:'A short voice note re-explaining the calm-counselling approach.',sw:'Ujumbe mfupi wa sauti unaoeleza tena mtindo wa ushauri wa utulivu.'})},
+  ],()=>showChoices([{ic:'↩',label:{en:'Answer again',sw:'Jibu tena'},echo:{en:'Try again',sw:'Jaribu tena'},go:l2ScenarioQ}])); }
+  else { seq([
+    {wait:450,run:()=>bubble({en:'❌ <b>Still not correct.</b> No worries — a short refresher 👇',sw:'❌ <b>Bado si sahihi.</b> Usijali — marudio mafupi 👇'},'in','wrong')},
+    {wait:750,run:videoBubble},
+    {wait:700,run:()=>bubble({en:'Flagged for your <b>CHA</b> too — covered at the next meeting.',sw:'Nimemjulisha <b>CHA</b> wako pia — litashughulikiwa mkutano ujao.'},'in','reward')},
+    {wait:700,run:()=>bubble({en:'✅ <b>Correct:</b> explain calmly — infection can be symptomless; screening is the first step.',sw:'✅ <b>Sahihi:</b> eleza kwa utulivu — maambukizi yanaweza kuwa bila dalili; kupima ni hatua ya kwanza.'})},
+  ],l2Core); }}
+function l2ScenarioRight(){ seq([
+  {wait:500,run:()=>bubble({en:'Correct! A calm, fear-free explanation works best.',sw:'Sahihi! Maelezo ya utulivu, bila hofu, hufanya kazi vizuri zaidi.'})},
+  {wait:500,run:()=>scoreMsg({en:'Correct answer.',sw:'Jibu sahihi.'})},
+],l2Core); }
+const l2Points=[
+ {en:'🪑 <b>1.</b> Sit everyone together and explain why you’ve come.',sw:'🪑 <b>1.</b> Waketishe wote pamoja na ueleze kwa nini umekuja.'},
+ {en:'🌬️ <b>2.</b> Why screen: TB spreads through the air; household members can be affected — and infection can be present <b>with no symptoms</b>.',sw:'🌬️ <b>2.</b> Kwa nini kupima: TB huenea kwa hewa; watu wa nyumbani wanaweza kuathirika — na maambukizi yanaweza kuwepo <b>bila dalili</b>.'},
+ {en:'🔒 <b>3.</b> Fear or stigma? Screening is <b>confidential</b>, and TB care is <b>free</b> at public health facilities. I can connect you to the CHA now.',sw:'🔒 <b>3.</b> Hofu au unyanyapaa? Kupima ni <b>siri</b>, na huduma za TB ni <b>bure</b> katika vituo vya afya vya umma. Naweza kukuunganisha na CHA sasa.'},
+ {en:'🆓 <b>4.</b> Screening is simple — a symptom check first; a skin (TST) or blood (IGRA) test isn’t required to start. The CHP and CHA support you throughout.',sw:'🆓 <b>4.</b> Kupima ni rahisi — ukaguzi wa dalili kwanza; kipimo cha ngozi (TST) au damu (IGRA) hakihitajiki kuanza. CHP na CHA wako pamoja nawe njia nzima.'},
+ {en:'🔁 <b>5.</b> If they don’t agree the first time, revisit. If they still refuse, inform the CHA.',sw:'🔁 <b>5.</b> Wasipokubali mara ya kwanza, rudia ziara. Wakikataa tena, mjulishe CHA.'},
+];
+function l2Point(n){const f=l2Points[n-1];
+  seq([{wait:600,run:()=>bubble(f)}],()=>{
+   if(n<5) showChoices([{ic:'▸',label:{en:'Next',sw:'Endelea'},sub:{en:'Next ('+n+'/5)',sw:'Endelea ('+n+'/5)'},echo:{en:'Next',sw:'Endelea'},go:()=>l2Point(n+1)},{ic:'↺',label:{en:'Repeat',sw:'Rudia'},sub:{en:'Repeat this point',sw:'Rudia jambo hili'},echo:{en:'Repeat',sw:'Rudia'},go:()=>{bubble({en:'Okay.',sw:'Sawa.'});setTimeout(()=>l2Point(n),450);}}],{en:'Tap to continue',sw:'Gusa kuendelea'});
+   else l2Summary();});}
+function l2Core(){stage('l2_core');
+  seq([{wait:650,run:()=>bubble({en:'Now a few <b>key things</b> you can say to the family 👇',sw:'Sasa <b>mambo muhimu</b> machache unayoweza kuiambia familia 👇'})}],()=>l2Point(1));}
+function l2Summary(){stage('l2_summary');wrong2=0;
+  seq([
+    {wait:650,run:()=>bubble({en:'Key points done 🙌 A short recap 👇',sw:'Mambo muhimu yamekamilika 🙌 Muhtasari mfupi 👇'})},
+    {wait:700,run:()=>bubble({en:'<b class="h">Summary</b><ol><li>🪑 Sit together and explain</li><li>🌬️ Infection can be symptomless — screen first</li><li>🔒 Screening is confidential</li><li>🆓 Free & simple; CHP + CHA support</li><li>🔁 If refused, revisit, then tell the CHA</li></ol>',sw:'<b class="h">Muhtasari</b><ol><li>🪑 Waketishe pamoja na ueleze</li><li>🌬️ Maambukizi bila dalili — pima kwanza</li><li>🔒 Kupima ni siri</li><li>🆓 Bure na rahisi; CHP + CHA wapo</li><li>🔁 Wakikataa, rudia, kisha mwambie CHA</li></ol>'},'in','summary')},
+    {wait:700,run:()=>bubble({en:'The same lesson is also available as an image, voice note and video 👇',sw:'Somo hili pia lipo kama picha, sauti na video 👇'})},
+    {wait:700,run:()=>imgBubble(imgCounsel(),{en:'Calmly counselling the family towards screening.',sw:'Kushauri familia kwa utulivu kuelekea kupima.'})},
+    {wait:650,run:()=>voiceNote({en:'Full lesson · 0:13',sw:'Somo kamili · 0:13'},13,{en:'Placeholder voice note.',sw:'Ujumbe wa sauti wa majaribio.'})},
+    {wait:700,run:videoBubble},
+  ],()=>showChoices([{ic:'▸',label:{en:'Continue to the recap',sw:'Endelea na marudio'},echo:{en:'Next',sw:'Endelea'},go:l2RecapQ}],{en:'Tap to continue',sw:'Gusa kuendelea'}));}
+function l2RecapQ(){stage('l2_q2');
+  seq([
+    {wait:600,run:()=>bubble({en:'Let’s quickly recap 😊',sw:'Hebu tupitie kwa haraka 😊'})},
+    {wait:750,run:()=>bubble({en:'<b>What is the main goal of the CHP’s first visit?</b>',sw:'<b>Lengo kuu la ziara ya kwanza ya CHP ni nini?</b>'})},
+  ],()=>showChoices([
+     {num:'1.',label:{en:'Start everyone on TPT immediately',sw:'Kuanzisha wote kwenye TPT mara moja'},go:l2RecapWrong},
+     {num:'2.',label:{en:'Force testing',sw:'Kulazimisha kupima'},go:l2RecapWrong},
+     {num:'3.',label:{en:'Give information and make screening the first step',sw:'Kutoa taarifa na kufanya kupima kuwa hatua ya kwanza'},go:l2RecapRight},
+     {num:'4.',label:{en:'Only collect data',sw:'Kukusanya data tu'},go:l2RecapWrong},
+   ],{en:'Choose your answer',sw:'Chagua jibu lako'}));}
+function l2RecapWrong(){stage('l2_r2');wrong2++;
+  if(wrong2===1){ seq([
+    {wait:450,run:()=>bubble({en:'❌ <b>That’s not correct.</b>',sw:'❌ <b>Hilo si sahihi.</b>'},'in','wrong')},
+    {wait:700,run:()=>bubble({en:'The first visit isn’t about forcing — it’s about <b>giving information and building trust</b> so screening becomes the first step.',sw:'Ziara ya kwanza si ya kulazimisha — ni ya <b>kutoa taarifa na kujenga imani</b> ili kupima kuwe hatua ya kwanza.'})},
+  ],()=>showChoices([{ic:'↩',label:{en:'Try again',sw:'Jaribu tena'},echo:{en:'Try again',sw:'Jaribu tena'},go:l2RecapQ}])); }
+  else { seq([
+    {wait:450,run:()=>bubble({en:'❌ <b>Still not correct.</b> No worries — a refresher 👇',sw:'❌ <b>Bado si sahihi.</b> Usijali — marudio 👇'},'in','wrong')},
+    {wait:700,run:videoBubble},
+    {wait:700,run:()=>bubble({en:'Flagged for your CHA. ✅ <b>Correct:</b> inform and make screening the first step.',sw:'Nimemjulisha CHA wako. ✅ <b>Sahihi:</b> toa taarifa na ufanye kupima kuwa hatua ya kwanza.'},'in','reward')},
+  ],l2AfterRecap); }}
+function l2RecapRight(){seq([{wait:500,run:()=>scoreMsg({en:'Correct answer.',sw:'Jibu sahihi.'})}],l2AfterRecap);}
+function l2AfterRecap(){
+  seq([
+    {wait:650,run:()=>bubble({en:'Remember 👇',sw:'Kumbuka 👇'})},
+    {wait:700,run:()=>voiceNote({en:'Key message · 0:14',sw:'Ujumbe muhimu · 0:14'},14,{en:'“TB in a home doesn’t mean everyone is ill — but there is real risk. Screening, without fear, is the first step.”',sw:'“TB nyumbani haimaanishi kila mtu ni mgonjwa — lakini hatari ipo. Kupima, bila hofu, ni hatua ya kwanza.”'})},
+  ],l2AskWindow);}
+function l2AskWindow(){stage('l2_ask');
+  seq([
+    {wait:650,run:()=>bubble({en:'Any questions? You can send a voice note or text.',sw:'Una swali? Unaweza kutuma ujumbe wa sauti au maandishi.'})},
+    {wait:600,run:()=>sysM({en:'ℹ️ Phase 1 note · Voice note &amp; Q&amp;A isn’t built yet — shown here as a placeholder.',sw:'ℹ️ Awamu ya 1 · Ujumbe wa sauti na Maswali bado haijajengwa — imeonyeshwa hapa kama nafasi.'})},
+  ],()=>showChoices([
+    {ic:'🎙',label:{en:'Send a voice note',sw:'Tuma ujumbe wa sauti'},sub:{en:'Ask by voice (placeholder)',sw:'Uliza kwa sauti (majaribio)'},echo:{en:'🎙 Voice note (0:12)',sw:'🎙 Ujumbe wa sauti (0:12)'},go:l2Finish},
+    {ic:'✔',label:{en:'No, all clear',sw:'Hapana, nimeelewa'},sub:{en:'No questions',sw:'Hakuna swali'},echo:{en:'Understood, thank you',sw:'Nimeelewa, asante'},go:l2Finish},
+  ],{en:'To ask a question',sw:'Kuuliza swali'}));}
+function l2Finish(){stage('l2_done');const stars='⭐'.repeat(score)||'—';
+  seq([
+    {wait:800,run:()=>bubble({en:'🎉 <b>Lesson complete!</b> '+score+'/'+totalQ+' correct — earned '+stars+'! You’ve unlocked the “Screening Counselling” badge 🏅',sw:'🎉 <b>Somo limekamilika!</b> '+score+'/'+totalQ+' sahihi — umepata '+stars+'! Umefungua beji ya “Ushauri wa Upimaji” 🏅'},'in','reward')},
+    {wait:800,run:()=>bubble({en:'Theme 2 has more lessons 👇 Do another now, or I can send the next later?',sw:'Mada ya 2 ina masomo zaidi 👇 Fanya jingine sasa, au nitume lijalo baadaye?'})},
+  ],()=>showChoices([
+    {num:'1.',label:{en:'TPT counselling — key points',sw:'Ushauri wa TPT — mambo muhimu'},sub:{en:'Lesson 1 · now',sw:'Somo la 1 · sasa'},echo:{en:'Open Lesson 1',sw:'Fungua Somo la 1'},go:kitabIntro},
+    {num:'3.',label:{en:'TPT register — tracking doses',sw:'Rejista ya TPT — kufuatilia dozi'},sub:{en:'Lesson 3 · coming soon',sw:'Somo la 3 · linakuja'},echo:{en:'Lesson 3',sw:'Somo la 3'},go:lesson3Soon},
+    {ic:'🗓',label:{en:'Next Monday, 6pm',sw:'Jumatatu ijayo, saa 12 jioni'},sub:{en:'Schedule the next lesson',sw:'Panga somo lijalo'},echo:{en:'Schedule next Monday 6pm',sw:'Panga Jumatatu saa 12 jioni'},go:reminderSet},
+    {ic:'↺',label:{en:'Replay the demo',sw:'Cheza demo tena'},sub:{en:'Restart',sw:'Anza upya'},echo:false,go:restart},
+  ],{en:'What next?',sw:'Nini kifuatacho?'}));}
+function reminderSet(){stage('schedule');
+  seq([{wait:650,run:()=>bubble({en:'Done. I’ll send the next lesson <b>next Monday at 6pm</b>, plus a short revision question a few days later.',sw:'Sawa. Nitatuma somo lijalo <b>Jumatatu ijayo saa 12 jioni</b>, na swali fupi la marudio siku chache baadaye.'})}],closeOut);}
+function closeOut(){
+  showChoices([
+    {ic:'≡',label:{en:'Lesson menu',sw:'Menyu ya masomo'},sub:{en:'Back to Theme 2 lessons',sw:'Rudi masomo ya Mada 2'},echo:{en:'Menu',sw:'Menyu'},go:()=>{bubble({en:'Okay.',sw:'Sawa.'});setTimeout(menu,450);}},
+    {ic:'↺',label:{en:'Replay the demo',sw:'Cheza demo tena'},sub:{en:'Restart the demo',sw:'Anza demo upya'},echo:false,go:restart},
+  ],{en:'What next?',sw:'Nini kifuatacho?'});}
+
+/* ---- click a journey step to play from there ---- */
+const JUMP={
+  trigger:start, menu:menu, anchor:kitabIntro, q1:scenarioQ,
+  r1:function(){wrong1=0;scenarioWrong();},
+  core:coreDeliver, summary:lessonSummary, q2:recapQ,
+  r2:function(){wrong2=0;recapWrong();},
+  key:afterRecap, ask:askWindow, done:finish, schedule:reminderSet,
+  l2_anchor:l2Intro, l2_q1:l2ScenarioQ,
+  l2_r1:function(){wrong1=0;l2ScenarioWrong();},
+  l2_core:l2Core, l2_summary:l2Summary, l2_q2:l2RecapQ,
+  l2_r2:function(){wrong2=0;l2RecapWrong();},
+  l2_key:l2AfterRecap, l2_ask:l2AskWindow, l2_done:l2Finish,
+  l2_schedule:function(){stage('l2_schedule');seq([{wait:650,run:()=>bubble({en:'Done. I’ll send the next lesson <b>next Monday at 6pm</b>, plus a short revision question a few days later.',sw:'Sawa. Nitatuma somo lijalo <b>Jumatatu ijayo saa 12 jioni</b>, na swali fupi la marudio siku chache baadaye.'})}],closeOut);}
+};
+let lastStep='trigger';
+function setMobileTab(t){
+  document.body.classList.remove('tab-demo','tab-journey');
+  document.body.classList.add('tab-'+t);
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+}
+function jumpTo(id){
+  if(!JUMP[id]) return; lastStep=id;
+  if(window.matchMedia && window.matchMedia('(max-width:640px)').matches) setMobileTab('demo');
+  document.querySelectorAll('audio,video').forEach(m=>{try{m.pause()}catch(e){}});
+  chat.innerHTML='';clearChoices();wrong1=0;wrong2=0;
+  score=(id==='done'||id==='l2_done')?totalQ:0;
+  sysM({en:'▶ Demo started from this step (clicked in the journey)',sw:'▶ Demo imeanza kutoka hatua hii (umebofya kwenye ramani)'});
+  JUMP[id]();
+}
+
+/* ---- static UI text + language switch ---- */
+function applyStaticUI(){
+  document.getElementById('vf').textContent=rl(UI.vf);
+  document.getElementById('onl').textContent=rl(UI.onl);
+  document.getElementById('footer').innerHTML=rl(UI.footer);
+  document.getElementById('trayLbl').innerHTML=rl(UI.trayLbl);
+  document.getElementById('zoomTitle').textContent=rl(UI.zoomTitle);
+  document.getElementById('zoomClose').textContent=rl(UI.zoomClose);
+  document.getElementById('mtabDemo').textContent=rl(UI.demoTab);
+  document.getElementById('mtabJourney').textContent=rl(UI.mapTab);
+  document.documentElement.lang=L;
+}
+function setLang(l){
+  if(l===L) return; L=l;
+  ['langEn','mlangEn'].forEach(i=>document.getElementById(i).classList.toggle('on',l==='en'));
+  ['langSw','mlangSw'].forEach(i=>document.getElementById(i).classList.toggle('on',l==='sw'));
+  applyStaticUI();
+  document.querySelectorAll('audio,video').forEach(m=>{try{m.pause()}catch(e){}});
+  chat.innerHTML='';clearChoices();score=0;vnId=0;wrong1=0;wrong2=0;
+  buildJourney();
+  // replay from the same point the viewer was at
+  if(lastStep && JUMP[lastStep] && lastStep!=='trigger'){ jumpTo(lastStep); } else { start(); }
+}
+
+applyStaticUI();
+buildJourney();
+start();
+</script>
+</body>
+</html>
